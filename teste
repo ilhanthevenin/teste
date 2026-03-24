@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gestion</title>
+  <style>
+    :root {
+      --bleu-ciel: #3b82f6;
+      --bleu-nuit: #1e3a8a;
+      --bleu-clair: #93c5fd;
+      --bleu-turquoise: #06b6d4;
+      --blanc: #ffffff;
+      --gris: #6b7280;
+      --sidebar-width: 240px;
+      --icon-size: 20px;
+      --gradient-start: #1e3a8a;
+      --gradient-end: #3b82f6;
+      --accent-color: #3b82f6;
+      --accent-hover: #93c5fd;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: #e5e7eb;
+      --text-primary: #1f2937;
+      --text-secondary: #6b7280;
+      --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      --shadow-hover: 0 10px 15px rgba(59, 130, 246, 0.3);
+      --transition-speed: 0.3s;
+    }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+      color: var(--text-primary);
+      margin: 0;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    /* Effet de lueur subtil sur le body */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.15), transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+    .sidebar {
+      width: var(--sidebar-width);
+      background: linear-gradient(180deg, var(--bleu-nuit), var(--bleu-ciel));
+      position: fixed;
+      height: 100%;
+      overflow-y: auto;
+      box-shadow: 4px 0 25px rgba(59,130,246,0.4);
+      border-right: 2px solid var(--bleu-ciel);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(59,130,246,0.3);
+      background-attachment: fixed;
+    }
+    
+    /* Animation subtile pour le sidebar */
+    .sidebar::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, var(--bleu-turquoise), transparent);
+      opacity: 0.6;
+      animation: slideGlow 4s ease-in-out infinite;
+    }
+    
+    @keyframes slideGlow {
+      0%, 100% { transform: translateX(-100%); opacity: 0; }
+      50% { transform: translateX(100%); opacity: 1; }
+    }
+    .sidebar h2 {
+      padding: 20px;
+      margin: 0;
+      font-size: 1.6rem;
+      color: var(--bleu-turquoise);
+      text-align: center;
+      border-bottom: 1px solid var(--bleu-nuit);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: rgba(59,130,246,0.1);
+      box-shadow: inset 0 -1px 0 rgba(59,130,246,0.3);
+    }
+    .sidebar h2 .app-icon {
+      font-size: 1.8rem;
+    }
+    .sidebar ul {
+      list-style: none;
+      padding: 0;
+      margin: 20px 0 0;
+    }
+    .sidebar li {
+      padding: 16px 25px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-left: 3px solid transparent;
+    }
+    .sidebar li .nav-icon {
+      font-size: var(--icon-size);
+      width: var(--icon-size);
+      text-align: center;
+    }
+    .sidebar li:hover, .sidebar li.active {
+      background: var(--bleu-nuit);
+      color: white;
+      border-left: 5px solid var(--bleu-turquoise);
+    }
+    .sidebar li.active .nav-icon {
+      filter: brightness(1.2);
+    }
+    .main-content {
+      margin-left: var(--sidebar-width);
+      padding: 30px;
+    }
+    .card {
+      background: linear-gradient(145deg, rgba(255,255,255,0.95), rgba(243,244,246,0.9));
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 30px;
+      position: relative;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s, box-shadow 0.2s;
+      backdrop-filter: blur(5px);
+      animation: cardEntrance 0.6s ease-out;
+    }
+    
+    @keyframes cardEntrance {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(59,130,246,0.2);
+      background: rgba(59,130,246,0.08);
+      border-radius: 8px;
+      padding: 10px 12px;
+      position: relative;
+      cursor: pointer;
+    }
+    .card-header:hover {
+      background: rgba(59,130,246,0.12);
+    }
+    .card-header .toggle-icon {
+      margin-left: auto;
+      font-size: 1.2rem;
+      color: var(--bleu-clair);
+      transition: transform 0.3s;
+    }
+    .card-header.collapsed .toggle-icon {
+      transform: rotate(-90deg);
+    }
+    .card-content {
+      max-height: 1000px;
+      overflow: hidden;
+      transition: max-height 0.3s ease-in-out, opacity 0.3s ease-in-out;
+      opacity: 1;
+    }
+    .card-content.collapsed {
+      max-height: 0;
+      opacity: 0;
+    }
+    .card-header::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--rouge-feu), var(--rouge-clair));
+      opacity: 0.6;
+    }
+    .card-header .section-icon {
+      font-size: 1.4rem;
+      color: var(--bleu-turquoise);
+      background: rgba(59,130,246,0.15);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(59,130,246,0.4);
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card-header .section-icon:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+    }
+    h2, h3 { color: var(--bleu-turquoise); }
+    h2 { display: flex; align-items: center; gap: 12px; }
+    h2 .title-icon { font-size: 1.2rem; }
+    input, select, button, textarea {
+      padding: 12px;
+      border: 1px solid var(--rouge-sang);
+      border-radius: 6px;
+      background: #3a0000;
+      color: #eee;
+    }
+    button {
+      background: linear-gradient(135deg, var(--bleu-ciel), #2563eb);
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      border-radius: 6px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+    button:hover { 
+      background: linear-gradient(135deg, #60a5fa, #2563eb);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+    }
+    button:active { transform: translateY(0); }
+    button.refuser { 
+      background: linear-gradient(135deg, var(--bleu-nuit), #1e3a8a);
+      box-shadow: 0 4px 12px rgba(30,58,138,0.3);
+    }
+    button.refuser:hover { 
+      background: linear-gradient(135deg, #1e3a8a, #1e3a8a);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(30,58,138,0.4);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th {
+      background: var(--rouge-sang);
+      padding: 12px;
+      text-align: left;
+    }
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #333;
+    }
+    .delete {
+      color: var(--accent-color);
+      cursor: pointer;
+      font-size: 1.8rem;
+      text-align: center;
+      font-weight: bold;
+      transition: all 0.2s;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      box-shadow: 0 2px 6px rgba(59, 130, 246, 0.2);
+    }
+    .delete:hover {
+      background: rgba(59, 130, 246, 0.2);
+      color: var(--accent-hover);
+      transform: scale(1.1);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+    }
+    .positive { color: var(--bleu-turquoise); font-weight: bold; }
+    .negative { color: var(--bleu-clair); font-weight: bold; }
+    .paiement-ok { color: var(--bleu-turquoise); font-weight: bold; cursor: pointer; }
+    .paiement-attente { color: var(--bleu-clair); font-weight: bold; cursor: pointer; }
+    .paiement-non { color: var(--bleu-clair); font-weight: bold; cursor: pointer; }
+    #loginScreen {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      z-index: 9999;
+    }
+    .hidden { display: none !important; }
+    .note-item {
+      background: linear-gradient(145deg, rgba(255,255,255,0.95), rgba(243,244,246,0.9));
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s, box-shadow 0.2s;
+      position: relative;
+      overflow: hidden;
+      animation: noteEntrance 0.4s ease-out;
+    }
+    
+    @keyframes noteEntrance {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .note-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--rouge-feu), var(--rouge-clair));
+      opacity: 0.6;
+    }
+    .note-item:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-hover);
+    }
+    .note-images {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .note-images img {
+      max-width: 210px;
+      max-height: 210px;
+      border: 2px solid var(--rouge-sang);
+      border-radius: 8px;
+      object-fit: cover;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+    .note-images img:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+    }
+    #cleanAllBtn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: linear-gradient(135deg, var(--bleu-nuit), #1e3a8a);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      border: 2px solid var(--bleu-turquoise);
+      z-index: 1000;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: none;
+      box-shadow: 0 4px 12px rgba(30,58,138,0.4);
+      transition: all 0.2s;
+    }
+    #cleanAllBtn:hover {
+      background: linear-gradient(135deg, #1e3a8a, #1e3a8a);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(30,58,138,0.5);
+    }
+    #cleanAllBtn:active {
+      transform: translateY(0);
+    }
+
+    /* Statuts commandes */
+    .statut-preparation { color: var(--bleu-clair); font-weight: bold; }
+    .statut-encours     { color: var(--gris); font-weight: bold; }
+    .statut-faite       { color: var(--bleu-turquoise); font-weight: bold; }
+    select.statut-select {
+      background: #222;
+      color: white;
+      border: 1px solid #555;
+      padding: 4px 8px;
+      font-size: 0.9rem;
+      border-radius: 4px;
+    }
+
+    /* Pris en charge par */
+    .responsable-cell {
+      cursor: pointer;
+      text-decoration: underline dotted;
+      color: var(--bleu-clair);
+    }
+    .responsable-cell:hover {
+      color: var(--bleu-clair);
+    }
+    .responsable-none {
+      color: var(--bleu-clair);
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <h2 style="color: var(--rouge-feu);">Gestion</h2>
+
+  <input id="clientPass" type="password" placeholder="Mot de passe client" style="width:340px;font-size:1.2rem;">
+  <button id="btnClient" style="font-size:1.3rem;padding:16px 60px; background:#555;">Accès Client</button>
+
+  <div style="color:#aaa;margin:20px 0;">— ou —</div>
+
+  <input id="membrePass" type="password" placeholder="Mot de passe membre" style="width:340px;font-size:1.2rem;">
+  <button id="btnMembre" style="font-size:1.4rem;padding:20px 70px;">Accès Membres</button>
+
+  <div style="color:#aaa;margin:25px 0;">— ou —</div>
+
+  <input id="adminPass" type="password" placeholder="Mot de passe responsable" style="width:340px;font-size:1.2rem;">
+  <button id="btnAdmin" style="font-size:1.4rem;padding:20px 70px;">Accès Responsable</button>
+
+  <p id="loginError" style="color:#ff4444; min-height:24px; margin-top:15px;"></p>
+</div>
+
+<div class="sidebar hidden" id="sidebar">
+  <h2>gestion</h2>
+  <ul id="menu"></ul>
+</div>
+
+<div class="main-content hidden" id="mainContent">
+  <div id="dashboard" class="card" style="display:none;">
+    <div class="card-header" onclick="toggleCard(this)">
+      <span class="section-icon">📊</span>
+      <h2 class="title-icon">Solde Global</h2>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="card-content">
+      <div id="soldeGlobal" style="font-size:3.8rem;font-weight:bold;text-align:center;color:var(--rouge-feu);">0,00 €</div>
+      <h3>Résumé ce mois</h3>
+      <p>Revenus : <span id="revenus" class="positive">0 €</span></p>
+      <p>Dépenses : <span id="depenses" class="negative">0 €</span></p>
+    </div>
+  </div>
+
+  <div id="operations" class="card" style="display:none;">
+    <div class="card-header" onclick="toggleCard(this)">
+      <span class="section-icon">💰</span>
+      <h2 class="title-icon">Opérations validées</h2>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="card-content">
+      <table><thead><tr><th>Date</th><th>Qui</th><th>Description</th><th>Montant</th><th>Type</th><th class="delete">×</th></tr></thead><tbody id="listeOps"></tbody></table>
+    </div>
+  </div>
+
+  <div id="demandes" class="card" style="display:none;">
+    <div class="card-header" onclick="toggleCard(this)">
+      <span class="section-icon">⏳</span>
+      <h2 class="title-icon">Demandes en attente</h2>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="card-content">
+      <table><thead><tr><th>Date</th><th>Prénom</th><th>Montant</th><th>Type</th><th>Description</th><th>Actions</th></tr></thead><tbody id="listeDemandes"></tbody></table>
+    </div>
+  </div>
+
+  <div id="declarer" class="card" style="display:none;">
+    <div class="card-header" onclick="toggleCard(this)">
+      <span class="section-icon">📝</span>
+      <h2 class="title-icon">Déclarer une opération</h2>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="card-content">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;">
+        <input id="prenomDecl" placeholder="Prénom / pseudo" required>
+        <input type="number" id="montantDecl" placeholder="Montant €" step="0.01" min="0.01" required>
+        <select id="typeDecl" required><option value="">— Type —</option><option value="revenus">Revenu (+)</option><option value="depense">Dépense (-)</option></select>
+        <input id="descriptionDecl" placeholder="Description" required>
+        <button onclick="envoyerOperation()">Envoyer</button>
+      </div>
+      <p id="noteAdmin" style="color:#00cc66;margin-top:15px;display:none;">Mode Responsable → ajout direct</p>
+    </div>
+  </div>
+
+  <div id="blocknote" class="card" style="display:none;">
+    <div class="card-header" onclick="toggleCard(this)">
+      <span class="section-icon">📝</span>
+      <h2 class="title-icon">Bloc-Notes</h2>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="card-content">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:15px;">
+        <textarea id="texteBlockNote" placeholder="Écris ton message ici..." rows="4"></textarea>
+        <input type="url" id="urlImageBlockNote" placeholder="Colle un lien URL d'image (ex: https://...jpg)" />
+        <input type="file" id="photosBlockNote" multiple accept="image/*">
+        <button onclick="ajouterBlockNote()">Publier le message</button>
+      </div>
+      <h3 style="margin-top:30px;">Messages publiés</h3>
+      <div id="listeBlockNotes"></div>
+    </div>
+  </div>
+
+  <div id="commandes" class="card" style="display:none;">
+    <div class="card-header" onclick="toggleCard(this)">
+      <span class="section-icon">🛒</span>
+      <h2 class="title-icon">Commandes</h2>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="card-content">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;">
+        <select id="objetCommande" required onchange="majChampsObjet()">
+          <option value="">— Choisir l'objet —</option>
+          <option value="Objets">Objets</option>
+        </select>
+        <div id="champObjetSpecifique" style="display:none;">
+          <select id="objetSpecifique" required>
+            <option value="">— Choisir l'objet —</option>
+          </select>
+        </div>
+        <input id="pourQuiCommande" placeholder="Pour qui ? (nom / groupe / personne)" type="text">
+        <input type="number" id="quantiteCommande" placeholder="Quantité" min="1" step="1" required onchange="calculerMontant()">
+        <input type="number" id="prixUnitaireCommande" placeholder="Prix unitaire €" step="0.01" min="0.01" required onchange="calculerMontant()" style="display:none;">
+        <input type="number" id="montantCommande" placeholder="Montant total €" step="0.01" required readonly>
+        <button onclick="creerCommande()">Créer la commande</button>
+      </div>
+      <h3 style="margin-top:30px;">Liste des commandes</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Objet</th>
+            <th>Pour qui ?</th>
+            <th>Qté</th>
+            <th>Montant</th>
+            <th>Statut</th>
+            <th>Pris en charge par</th>
+            <th class="delete">×</th>
+          </tr>
+        </thead>
+        <tbody id="listeCommandes"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="produits" class="card" style="display:none;">
+    <div class="card-header" onclick="toggleCard(this)">
+      <span class="section-icon">📦</span>
+      <h2 class="title-icon">Gestion des Produits</h2>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="card-content">
+      <div class="admin-only">
+        <h3>Ajouter un produit</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;">
+          <input id="nomProduit" placeholder="Nom du produit" required>
+          <input type="number" id="prixProduit" placeholder="Prix unitaire €" step="0.01" min="0.01" required>
+          <button onclick="ajouterProduit()">Ajouter le produit</button>
+        </div>
+      </div>
+      <h3 style="margin-top:30px;">Liste des produits</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Prix unitaire</th>
+            <th class="delete">×</th>
+          </tr>
+        </thead>
+        <tbody id="listeProduits"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="groupes" class="card" style="display:none;">
+    <div class="card-header" onclick="toggleCard(this)">
+      <span class="section-icon">👥</span>
+      <h2 class="title-icon">Groupes & Membres</h2>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="card-content">
+      <div class="admin-only">
+        <h3>Créer un groupe</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
+          <input id="nomGroupe" placeholder="Nom du groupe" required>
+          <button onclick="creerGroupe()">Créer</button>
+        </div>
+      </div>
+      <h3 style="margin-top:20px;">Liste des groupe</h3>
+      <select id="selectGroupeFiltre" onchange="afficherMembres()" style="width:100%;margin:10px 0 20px;">
+        <option value="">— Tous les groupes —</option>
+      </select>
+      <table>
+        <thead><tr><th>Nom</th><th>Tél</th><th>Commentaire</th><th>Groupe</th><th>Paiement</th><th class="delete">×</th></tr></thead>
+        <tbody id="tableMembres"></tbody>
+      </table>
+      <div class="admin-only" style="margin-top:30px;">
+        <h3>Ajouter un membre</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
+          <input id="nomMembre" placeholder="Nom complet" required>
+          <input id="telMembre" placeholder="Téléphone">
+          <input id="commentMembre" placeholder="Commentaire">
+          <select id="groupeMembre" required><option value="">— Groupe —</option></select>
+          <button onclick="ajouterMembre()">Ajouter</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="vehicules" class="card" style="display:none;">
+    <div class="card-header" onclick="toggleCard(this)">
+      <span class="section-icon">🚗</span>
+      <h2 class="title-icon">Gestion des Véhicules</h2>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="card-content">
+      <div class="admin-only">
+        <h3>Ajouter un véhicule</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;">
+          <input id="immatriculationVehicule" placeholder="Immatriculation" required>
+          <input id="marqueVehicule" placeholder="Marque" required>
+          <input id="modeleVehicule" placeholder="Modèle" required>
+          <input id="couleurVehicule" placeholder="Couleur" required>
+          <select id="dispoVehicule" required>
+            <option value="disponible">Disponible</option>
+            <option value="indisponible">Indisponible</option>
+            <option value="maintenance">En maintenance</option>
+          </select>
+          <button onclick="ajouterVehicule()">Ajouter le véhicule</button>
+        </div>
+      </div>
+      <h3 style="margin-top:30px;">Liste des véhicules</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Immatriculation</th>
+            <th>Marque</th>
+            <th>Modèle</th>
+            <th>Couleur</th>
+            <th>Disponibilité</th>
+            <th class="delete">×</th>
+          </tr>
+        </thead>
+        <tbody id="listeVehicules"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<button id="cleanAllBtn">⚠ Nettoyer TOUT (admin only)</button>
+
+<script>
+// ────────────────────────────────────────────── CONFIG
+const ADMIN_PASSWORD  = "test";
+const MEMBRE_PASSWORD = "test";
+const CLIENT_PASSWORD = "test";   // ← change ici si tu veux un autre mot de passe
+
+let ops = JSON.parse(localStorage.getItem('drOpsV8')) || [];
+let demandes = JSON.parse(localStorage.getItem('drDemandesV2')) || [];
+let groupes = JSON.parse(localStorage.getItem('drGroupesV2')) || [];
+let membres = JSON.parse(localStorage.getItem('drMembresV2')) || [];
+let blockNotes = JSON.parse(localStorage.getItem('drBlockNotesV1')) || [];
+let commandes = JSON.parse(localStorage.getItem('drCommandesV1')) || [];
+let currentAccess = null;
+
+// Migration
+blockNotes = blockNotes.map(n => ({ ...n, commentaires: n.commentaires || [] }));
+commandes  = commandes.map(c => ({
+  ...c,
+  statut: c.statut || "préparation",
+  responsable: c.responsable || ""
+}));
+
+function formatEuro(m) { return Number(m).toLocaleString('fr-FR',{minimumFractionDigits:2}) + " €"; }
+
+function saveAll() {
+  localStorage.setItem('drOpsV8', JSON.stringify(ops));
+  localStorage.setItem('drDemandesV2', JSON.stringify(demandes));
+  localStorage.setItem('drGroupesV2', JSON.stringify(groupes));
+  localStorage.setItem('drMembresV2', JSON.stringify(membres));
+  localStorage.setItem('drBlockNotesV1', JSON.stringify(blockNotes));
+  localStorage.setItem('drCommandesV1', JSON.stringify(commandes));
+}
+
+function isAdmin()  { return currentAccess === 'admin';  }
+function isMembre() { return currentAccess === 'membre'; }
+function isClient() { return currentAccess === 'client'; }
+
+// ────────────────────────────────────────────── LOGIN
+document.getElementById('btnClient').onclick = () => {
+  const saisie = document.getElementById('clientPass').value;
+  if (saisie === CLIENT_PASSWORD) {
+    currentAccess = 'client';
+    demarrerApp();
+  } else {
+    document.getElementById('loginError').textContent = "Mot de passe client incorrect";
+  }
+};
+
+document.getElementById('btnMembre').onclick = () => {
+  const saisie = document.getElementById('membrePass').value;
+  if (saisie === MEMBRE_PASSWORD) {
+    currentAccess = 'membre';
+    demarrerApp();
+  } else {
+    document.getElementById('loginError').textContent = "Mot de passe membre incorrect";
+  }
+};
+
+document.getElementById('btnAdmin').onclick = () => {
+  const saisie = document.getElementById('adminPass').value;
+  if (saisie === ADMIN_PASSWORD) {
+    currentAccess = 'admin';
+    demarrerApp();
+  } else {
+    document.getElementById('loginError').textContent = "Mot de passe responsable incorrect";
+  }
+};
+
+// ────────────────────────────────────────────── DÉMARRAGE
+function demarrerApp() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('sidebar').classList.remove('hidden');
+  document.getElementById('mainContent').classList.remove('hidden');
+  document.getElementById('cleanAllBtn').style.display = isAdmin() ? 'block' : 'none';
+
+  const menu = document.getElementById('menu');
+  if (isClient()) {
+    menu.innerHTML = `
+      <li class="active" onclick="showSection('commandes')">Mes commandes</li>
+      <li onclick="logout()" style="margin-top:60px;color:#ff6666;">Déconnexion</li>
+    `;
+  } else if (isMembre()) {
+    menu.innerHTML = `
+      <li class="active" onclick="showSection('dashboard')">Dashboard</li>
+      <li onclick="showSection('operations')">Opérations</li>
+      <li onclick="showSection('groupes')">Groupes & Membres</li>
+      <li onclick="showSection('declarer')">Déclarer opération</li>
+      <li onclick="showSection('blocknote')">Bloc-Notes</li>
+      <li onclick="showSection('commandes')">Commandes</li>
+      <li onclick="showSection('vehicules')">Véhicules</li>
+      <li onclick="logout()" style="margin-top:60px;color:#ff6666;">Déconnexion</li>
+    `;
+  } else { // admin
+    menu.innerHTML = `
+      <li class="active" onclick="showSection('dashboard')">Dashboard</li>
+      <li onclick="showSection('operations')">Opérations</li>
+      <li onclick="showSection('demandes')">Demandes</li>
+      <li onclick="showSection('declarer')">Déclarer</li>
+      <li onclick="showSection('blocknote')">Bloc-Notes</li>
+      <li onclick="showSection('produits')">Produits</li>
+      <li onclick="showSection('commandes')">Commandes</li>
+      <li onclick="showSection('groupes')">Groupes & Membres</li>
+      <li onclick="showSection('vehicules')">Véhicules</li>
+      <li onclick="logout()" style="margin-top:40px;color:#ff6666;">Déconnexion</li>
+    `;
+  }
+
+  document.querySelectorAll('.admin-only').forEach(el => el.style.display = isAdmin() ? 'block' : 'none');
+  document.querySelectorAll('th.delete, td.delete').forEach(el => el.style.display = isAdmin() ? 'table-cell' : 'none');
+  document.getElementById('noteAdmin').style.display = isAdmin() ? 'block' : 'none';
+
+  majSelectGroupes();
+  showSection(isClient() ? 'commandes' : (isAdmin() ? 'dashboard' : 'groupes'));
+
+  if (isAdmin()) {
+    afficherOps();
+    afficherDemandes();
+    calculerSolde();
+  } else if (isMembre()) {
+    // Membres voient les opérations et le dashboard à jour
+    afficherOps();
+    calculerSolde();
+  }
+  afficherMembres();
+  afficherBlockNotes();
+  afficherCommandes();
+  afficherProduits();
+  afficherVehicules();
+}
+
+// Nettoyage total (admin only)
+document.getElementById('cleanAllBtn').onclick = () => {
+  if (!isAdmin()) return;
+  if (confirm("VRAIMENT tout effacer ?\nTout sera perdu définitivement !")) {
+    if (confirm("Dernière chance – confirmer la suppression totale ?")) {
+      localStorage.clear();
+      location.reload();
+    }
+  }
+};
+
+// ────────────────────────────────────────────── NAVIGATION
+function showSection(id) {
+  document.querySelectorAll('#mainContent > div').forEach(s => s.style.display = 'none');
+  document.getElementById(id).style.display = 'block';
+  document.querySelectorAll('#menu li').forEach(li => li.classList.remove('active'));
+  const li = document.querySelector(`#menu li[onclick="showSection('${id}')"]`);
+  if (li) li.classList.add('active');
+  if (['groupes','declarer'].includes(id)) majSelectGroupes();
+  if (id === 'blocknote') afficherBlockNotes();
+  if (id === 'commandes') afficherCommandes();
+  if (id === 'demandes') afficherDemandes();
+}
+
+function logout() { currentAccess = null; location.reload(); }
+
+// ────────────────────────────────────────────── GROUPES & MEMBRES (inchangé)
+function majSelectGroupes() {
+  const selects = document.querySelectorAll('#groupeMembre, #selectGroupeFiltre');
+  selects.forEach(sel => {
+    sel.innerHTML = '<option value="">— Choisir / Tous —</option>';
+    groupes.forEach(g => {
+      const opt = document.createElement('option');
+      opt.value = g.nom;
+      opt.textContent = g.nom;
+      sel.appendChild(opt);
+    });
+  });
+}
+
+function creerGroupe() {
+  if (!isAdmin()) return;
+  const nom = document.getElementById('nomGroupe').value.trim();
+  if (!nom) return alert("Nom obligatoire");
+  groupes.push({id: Date.now(), nom});
+  saveAll();
+  majSelectGroupes();
+  document.getElementById('nomGroupe').value = '';
+}
+
+function ajouterMembre() {
+  if (!isAdmin()) return;
+  const nom = document.getElementById('nomMembre').value.trim();
+  const tel = document.getElementById('telMembre').value.trim();
+  const comm = document.getElementById('commentMembre').value.trim();
+  const groupe = document.getElementById('groupeMembre').value;
+  if (!nom || !groupe) return alert("Nom et groupe obligatoires");
+  membres.push({id: Date.now(), nom, tel: tel||'-', commentaire: comm||'-', groupe, statut: 'attente'});
+  saveAll();
+  afficherMembres();
+}
+
+function afficherMembres() {
+  const tbody = document.getElementById('tableMembres');
+  const filtre = document.getElementById('selectGroupeFiltre').value;
+  tbody.innerHTML = '';
+  const filtered = filtre ? membres.filter(m => m.groupe === filtre) : membres;
+  filtered.forEach(m => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${m.nom}</td>
+      <td>${m.tel}</td>
+      <td>${m.commentaire}</td>
+      <td>${m.groupe}</td>
+      <td class="${m.statut==='ok'?'paiement-ok':m.statut==='attente'?'paiement-attente':'paiement-non'}" ${isAdmin() ? `onclick="togglePaiement(${m.id})"` : ''}>
+        ${m.statut.toUpperCase()}
+      </td>
+      <td class="delete" onclick="${isAdmin() ? `supprimerMembre(${m.id})` : ''}">×</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function togglePaiement(id) {
+  if (!isAdmin()) return;
+  const m = membres.find(x => x.id === id);
+  m.statut = m.statut === 'attente' ? 'ok' : m.statut === 'ok' ? 'non' : 'attente';
+  saveAll();
+  afficherMembres();
+}
+
+function supprimerMembre(id) {
+  if (!isAdmin() || !confirm("Supprimer ce membre ?")) return;
+  membres = membres.filter(x => x.id !== id);
+  saveAll();
+  afficherMembres();
+}
+
+// ────────────────────────────────────────────── OPÉRATIONS & DEMANDES (inchangé)
+function envoyerOperation() {
+  const prenom = document.getElementById('prenomDecl').value.trim();
+  const montant = parseFloat(document.getElementById('montantDecl').value);
+  const type = document.getElementById('typeDecl').value;
+  const desc = document.getElementById('descriptionDecl').value.trim();
+  if (!prenom || isNaN(montant) || montant <= 0 || !type || !desc) {
+    alert("Champs obligatoires + montant positif !");
+    return;
+  }
+  const date = new Date().toISOString().slice(0,10);
+  if (isAdmin()) {
+    ops.push({ id: Date.now(), date, qui: prenom + " (resp.)", description: desc, montant: type === "revenus" ? montant : -montant, type });
+    alert("Ajout direct OK");
+  } else {
+    demandes.push({ id: Date.now(), date, prenom, montant, type, description: desc });
+    alert("Demande envoyée");
+  }
+  saveAll();
+  document.querySelectorAll('#declarer input, #declarer select').forEach(el => el.value = '');
+  if (isAdmin()) { afficherOps(); calculerSolde(); }
+  else afficherDemandes();
+}
+
+function afficherOps() {
+  const tbody = document.getElementById('listeOps');
+  tbody.innerHTML = '';
+  ops.forEach(op => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${op.date}</td>
+      <td>${op.qui}</td>
+      <td>${op.description}</td>
+      <td class="${op.montant >= 0 ? 'positive' : 'negative'}">${formatEuro(op.montant)}</td>
+      <td>${op.type}</td>
+      <td class="delete" onclick="${isAdmin() ? `supprimerOp(${op.id})` : ''}">×</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function supprimerOp(id) {
+  if (!isAdmin() || !confirm("Supprimer cette opération ?")) return;
+  ops = ops.filter(o => o.id !== id);
+  saveAll();
+  afficherOps();
+  calculerSolde();
+}
+
+function afficherDemandes() {
+  const tbody = document.getElementById('listeDemandes');
+  tbody.innerHTML = '';
+  demandes.forEach(d => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${d.date}</td>
+      <td>${d.prenom}</td>
+      <td class="${d.type === 'revenus' ? 'positive' : 'negative'}">${formatEuro(d.montant)}</td>
+      <td>${d.type}</td>
+      <td>${d.description}</td>
+      <td style="white-space:nowrap; text-align:center;">
+        <button onclick="validerDemande(${d.id})" style="background:var(--vert-ok); margin-right:8px;">Valider</button>
+        <button onclick="refuserDemande(${d.id})" class="refuser" style="margin-right:8px;">Refuser</button>
+        <span class="delete" onclick="supprimerDemande(${d.id})" title="Supprimer demande">×</span>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function validerDemande(id) {
+  if (!isAdmin()) return;
+  const d = demandes.find(x => x.id === id);
+  if (!d) return;
+  ops.push({ id: Date.now(), date: d.date, qui: d.prenom, description: d.description, montant: d.type === "revenus" ? d.montant : -d.montant, type: d.type });
+  demandes = demandes.filter(x => x.id !== id);
+  saveAll();
+  afficherDemandes();
+  afficherOps();
+  calculerSolde();
+}
+
+function refuserDemande(id) {
+  if (!isAdmin() || !confirm("Refuser cette demande ?")) return;
+  demandes = demandes.filter(x => x.id !== id);
+  saveAll();
+  afficherDemandes();
+}
+
+function supprimerDemande(id) {
+  if (!isAdmin() || !confirm("Supprimer cette demande définitivement ?")) return;
+  demandes = demandes.filter(x => x.id !== id);
+  saveAll();
+  afficherDemandes();
+}
+
+function calculerSolde() {
+  let solde = ops.reduce((s, o) => s + o.montant, 0);
+  document.getElementById('soldeGlobal').textContent = formatEuro(solde);
+  const mois = new Date().toISOString().slice(0,7);
+  let rev = 0, dep = 0;
+  ops.forEach(o => {
+    if (o.date.startsWith(mois)) {
+      if (o.montant > 0) rev += o.montant;
+      else dep += Math.abs(o.montant);
+    }
+  });
+  document.getElementById('revenus').textContent = formatEuro(rev);
+  document.getElementById('depenses').textContent = formatEuro(dep);
+}
+
+// ────────────────────────────────────────────── BLOC-NOTES
+function ajouterBlockNote() {
+  const texte = document.getElementById('texteBlockNote').value.trim();
+  const urlImage = document.getElementById('urlImageBlockNote').value.trim();
+  const fileInput = document.getElementById('photosBlockNote');
+  const files = Array.from(fileInput.files);
+  if (!texte) return alert("Le message est obligatoire !");
+
+  const date = new Date().toISOString().slice(0,10);
+  const newNote = { id: Date.now(), date, texte, images: [], urlImages: [], commentaires: [] };
+
+  if (urlImage && urlImage.match(/^https?:\/\/.*\.(jpg|jpeg|png|gif|webp)$/i)) {
+    newNote.urlImages.push(urlImage);
+  } else if (urlImage) {
+    alert("Lien image invalide (doit finir par .jpg .png .gif .webp etc.)");
+    return;
+  }
+
+  if (files.length === 0) {
+    blockNotes.push(newNote);
+    saveAll();
+    afficherBlockNotes();
+    resetBlockNoteForm();
+    return;
+  }
+
+  let loaded = 0;
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      newNote.images.push(e.target.result);
+      loaded++;
+      if (loaded === files.length) {
+        blockNotes.push(newNote);
+        saveAll();
+        afficherBlockNotes();
+        resetBlockNoteForm();
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function resetBlockNoteForm() {
+  document.getElementById('texteBlockNote').value = '';
+  document.getElementById('urlImageBlockNote').value = '';
+  document.getElementById('photosBlockNote').value = '';
+}
+
+function ajouterCommentaire(noteId) {
+  const qui = prompt("Ton prénom / pseudo :");
+  if (!qui || !qui.trim()) {
+    alert("Il faut indiquer ton prénom/pseudo pour commenter.");
+    return;
+  }
+
+  const texte = prompt("Ton commentaire :");
+  if (!texte || !texte.trim()) return;
+
+  const note = blockNotes.find(n => n.id === noteId);
+  if (!note) return;
+
+  note.commentaires.push({
+    id: Date.now(),
+    date: new Date().toISOString().slice(0,10),
+    qui: qui.trim(),
+    texte: texte.trim()
+  });
+
+  saveAll();
+  afficherBlockNotes();
+}
+
+function supprimerCommentaire(noteId, commId) {
+  if (!isAdmin()) {
+    alert("Seul le responsable peut supprimer un commentaire.");
+    return;
+  }
+  if (!confirm("Supprimer ce commentaire ?")) return;
+
+  const note = blockNotes.find(n => n.id === noteId);
+  if (!note) return;
+
+  note.commentaires = note.commentaires.filter(c => c.id !== commId);
+
+  saveAll();
+  afficherBlockNotes();
+}
+
+function afficherBlockNotes() {
+  const container = document.getElementById('listeBlockNotes');
+  container.innerHTML = '';
+
+  blockNotes.sort((a,b) => b.id - a.id).forEach(note => {
+    const div = document.createElement('div');
+    div.className = 'note-item';
+
+    let imgHTML = '';
+    if (note.images?.length) imgHTML += note.images.map(src => `<img src="${src}" alt="photo">`).join('');
+    if (note.urlImages?.length) imgHTML += note.urlImages.map(url => `<img src="${url}" alt="image">`).join('');
+    if (imgHTML) imgHTML = '<div class="note-images">' + imgHTML + '</div>';
+
+    let commHTML = '';
+    if (note.commentaires?.length > 0) {
+      commHTML = '<div style="margin-top:16px; padding-left:16px; border-left:3px solid #444;">';
+      commHTML += '<strong style="color:#888; font-size:0.95rem;">Commentaires :</strong><br>';
+      note.commentaires.forEach(c => {
+        commHTML += `
+          <div style="margin:8px 0; font-size:0.95rem;">
+            <small style="color:#aaa;">${c.date} — <strong>${c.qui}</strong></small><br>
+            ${c.texte}
+            ${isAdmin() ? `<span class="delete" onclick="supprimerCommentaire(${note.id}, ${c.id})" title="Supprimer commentaire" style="margin-left:12px; cursor:pointer;">×</span>` : ''}
+          </div>
+        `;
+      });
+      commHTML += '</div>';
+    }
+
+    div.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>${note.date}</strong>
+        ${isAdmin() ? `<span class="delete" onclick="supprimerBlockNote(${note.id})" title="Supprimer note">×</span>` : ''}
+      </div>
+      <p style="white-space:pre-wrap; margin:12px 0;">${note.texte}</p>
+      ${imgHTML}
+      ${commHTML}
+
+      <button onclick="ajouterCommentaire(${note.id})" 
+              style="margin-top:12px; background:#555; font-size:0.9rem; padding:6px 12px; border:1px solid #777; color:#eee; cursor:pointer;">
+        + Répondre / commenter
+      </button>
+    `;
+
+    container.appendChild(div);
+  });
+}
+
+function supprimerBlockNote(id) {
+  if (!isAdmin() || !confirm("Supprimer cette note ?")) return;
+  blockNotes = blockNotes.filter(n => n.id !== id);
+  saveAll();
+  afficherBlockNotes();
+}
+
+// ────────────────────────────────────────────── COMMANDES
+
+// Liste des objets avec leurs prix unitaires
+const objetsPredefinis = [
+
+];
+
+// Liste des produits avec leurs prix unitaires
+const produitsPredefinis = [
+
+];
+
+function majChampsObjet() {
+  const objet = document.getElementById('objetCommande').value;
+  const champObjetSpecifique = document.getElementById('champObjetSpecifique');
+  const objetSpecifique = document.getElementById('objetSpecifique');
+  const prixUnitaire = document.getElementById('prixUnitaireCommande');
+  const montantTotal = document.getElementById('montantCommande');
+  
+  // Réinitialiser les champs
+  champObjetSpecifique.style.display = 'none';
+  prixUnitaire.style.display = 'none';
+  prixUnitaire.value = '';
+  montantTotal.value = '';
+  objetSpecifique.innerHTML = '<option value="">— Choisir l\'objet —</option>';
+  
+  if (objet === 'Objets') {
+    // Afficher la liste des objets spécifiques
+    champObjetSpecifique.style.display = 'block';
+    prixUnitaire.style.display = 'block';
+    
+    // Remplir la liste des objets (prédéfinis + produits dynamiques)
+    objetsPredefinis.forEach(obj => {
+      const option = document.createElement('option');
+      option.value = obj.nom;
+      option.textContent = `${obj.nom} (${formatEuro(obj.prix)})`;
+      objetSpecifique.appendChild(option);
+    });
+    
+    // Ajouter les produits dynamiques à la liste des objets
+    const produitsDynamiques = JSON.parse(localStorage.getItem('drProduitsDynamiquesV1')) || [];
+    produitsDynamiques.forEach(prod => {
+      const option = document.createElement('option');
+      option.value = prod.nom;
+      option.textContent = `${prod.nom} (${formatEuro(prod.prix)})`;
+      objetSpecifique.appendChild(option);
+    });
+  } else if (objet === 'Véhicules') {
+    // Afficher la liste des véhicules
+    champObjetSpecifique.style.display = 'block';
+    prixUnitaire.style.display = 'block';
+    
+    // Remplir la liste des véhicules
+    const vehicules = JSON.parse(localStorage.getItem('drVehiculesV1')) || [];
+    vehicules.forEach(v => {
+      const option = document.createElement('option');
+      option.value = v.immatriculation;
+      option.textContent = `${v.immatriculation} (${v.marque} ${v.modele})`;
+      objetSpecifique.appendChild(option);
+    });
+  } else if (['Feuille', 'Brique', 'Drogue', 'Arme', 'Autres'].includes(objet)) {
+    // Pour les autres objets, afficher le champ de prix unitaire
+    prixUnitaire.style.display = 'block';
+  }
+}
+
+function calculerMontant() {
+  const objet = document.getElementById('objetCommande').value;
+  const quantite = parseFloat(document.getElementById('quantiteCommande').value) || 0;
+  const prixUnitaire = parseFloat(document.getElementById('prixUnitaireCommande').value) || 0;
+  const montantTotal = document.getElementById('montantCommande');
+  
+  if (quantite > 0 && prixUnitaire > 0) {
+    const total = quantite * prixUnitaire;
+    montantTotal.value = total.toFixed(2);
+  } else {
+    montantTotal.value = '';
+  }
+}
+
+function creerCommande() {
+  const objet = document.getElementById('objetCommande').value;
+  const pourQui = document.getElementById('pourQuiCommande').value.trim();
+  const quantite = parseInt(document.getElementById('quantiteCommande').value);
+  const montant = parseFloat(document.getElementById('montantCommande').value);
+  
+  // Validation selon le type d'objet
+  if (!objet) {
+    alert("Veuillez choisir un type d'objet !");
+    return;
+  }
+  
+  if (!quantite || quantite < 1) {
+    alert("La quantité doit être d'au moins 1 !");
+    return;
+  }
+  
+  if (!montant || montant <= 0) {
+    alert("Le montant total doit être positif !");
+    return;
+  }
+  
+  // Pour les objets spécifiques, vérifier que l'objet est sélectionné
+  if (objet === 'Objets') {
+    const objetSpecifique = document.getElementById('objetSpecifique').value;
+    if (!objetSpecifique) {
+      alert("Veuillez choisir un objet spécifique !");
+      return;
+    }
+  }
+  
+  // Pour les véhicules, vérifier que le véhicule est sélectionné
+  if (objet === 'Véhicules') {
+    const vehicule = document.getElementById('objetSpecifique').value;
+    if (!vehicule) {
+      alert("Veuillez choisir un véhicule !");
+      return;
+    }
+  }
+  
+  const date = new Date().toISOString().slice(0,10);
+  
+  // Déterminer le nom complet de l'objet
+  let nomObjet = objet;
+  if (objet === 'Objets') {
+    nomObjet = document.getElementById('objetSpecifique').value;
+  } else if (objet === 'Véhicules') {
+    nomObjet = document.getElementById('objetSpecifique').value;
+  }
+  
+  commandes.push({
+    id: Date.now(),
+    date,
+    objet: nomObjet,
+    pourQui: pourQui || "—",
+    quantite,
+    montant,
+    statut: "préparation",
+    responsable: ""
+  });
+  saveAll();
+  afficherCommandes();
+  document.querySelectorAll('#commandes input, #commandes select').forEach(el => el.value = '');
+  alert("Commande créée (en préparation)");
+}
+
+function changerStatutCommande(id, nouveauStatut) {
+  if (isClient()) return; // client ne peut pas changer le statut
+  const cmd = commandes.find(c => c.id === id);
+  if (cmd) {
+    cmd.statut = nouveauStatut;
+    saveAll();
+    afficherCommandes();
+  }
+}
+
+function declarerResponsable(id) {
+  if (isClient()) return; // client ne peut pas prendre en charge
+  const qui = prompt("Ton prénom / pseudo (qui prend en charge) :");
+  if (!qui || !qui.trim()) return;
+
+  const cmd = commandes.find(c => c.id === id);
+  if (cmd) {
+    if (cmd.responsable && !confirm(`Remplacer ${cmd.responsable} par ${qui.trim()} ?`)) {
+      return;
+    }
+    cmd.responsable = qui.trim();
+    saveAll();
+    afficherCommandes();
+  }
+}
+
+function afficherCommandes() {
+  const tbody = document.getElementById('listeCommandes');
+  tbody.innerHTML = '';
+  commandes.sort((a,b) => b.id - a.id).forEach(cmd => {
+    let statutText = "";
+    let statutClass = "";
+    switch (cmd.statut) {
+      case "préparation": statutText = "Pas encore préparée"; statutClass = "statut-preparation"; break;
+      case "encours":     statutText = "En cours"; statutClass = "statut-encours"; break;
+      case "faite":       statutText = "Commande faite"; statutClass = "statut-faite"; break;
+      default:            statutText = cmd.statut || "?";
+    }
+
+    const respDisplay = cmd.responsable
+      ? cmd.responsable
+      : "(non assigné)";
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${cmd.date}</td>
+      <td>${cmd.objet}</td>
+      <td>${cmd.pourQui}</td>
+      <td>${cmd.quantite}</td>
+      <td class="positive">${formatEuro(cmd.montant)}</td>
+      <td class="${statutClass}">
+        ${isClient() ? statutText : `
+          <select class="statut-select" onchange="changerStatutCommande(${cmd.id}, this.value)">
+            <option value="préparation" ${cmd.statut==='préparation'?'selected':''}>Pas encore préparée</option>
+            <option value="encours"     ${cmd.statut==='encours'?'selected':''}>En cours</option>
+            <option value="faite"       ${cmd.statut==='faite'?'selected':''}>Commande faite</option>
+          </select>
+        `}
+      </td>
+      <td>${isClient() ? respDisplay : `
+        <span class="responsable-cell" onclick="declarerResponsable(${cmd.id})">
+          ${cmd.responsable || '(clique pour prendre en charge)'}
+        </span>
+      `}</td>
+      <td class="delete" onclick="${isAdmin() ? `supprimerCommande(${cmd.id})` : ''}">×</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function afficherProduits() {
+  const tbody = document.getElementById('listeProduits');
+  tbody.innerHTML = '';
+  
+  // Afficher les produits prédéfinis
+  produitsPredefinis.forEach(prod => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${prod.nom}</td>
+      <td class="positive">${formatEuro(prod.prix)}</td>
+      <td class="delete" onclick="supprimerProduit('${prod.nom}')">×</td>
+    `;
+    tbody.appendChild(tr);
+  });
+  
+  // Afficher les produits ajoutés dynamiquement
+  const produitsDynamiques = JSON.parse(localStorage.getItem('drProduitsDynamiquesV1')) || [];
+  produitsDynamiques.forEach(prod => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${prod.nom}</td>
+      <td class="positive">${formatEuro(prod.prix)}</td>
+      <td class="delete" onclick="supprimerProduitDynamique('${prod.nom}')">×</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function majChampsObjet() {
+  const objet = document.getElementById('objetCommande').value;
+  const champObjetSpecifique = document.getElementById('champObjetSpecifique');
+  const objetSpecifique = document.getElementById('objetSpecifique');
+  const prixUnitaire = document.getElementById('prixUnitaireCommande');
+  const montantTotal = document.getElementById('montantCommande');
+  
+  // Réinitialiser les champs
+  champObjetSpecifique.style.display = 'none';
+  prixUnitaire.style.display = 'none';
+  prixUnitaire.value = '';
+  montantTotal.value = '';
+  objetSpecifique.innerHTML = '<option value="">— Choisir l\'objet —</option>';
+  
+  if (objet === 'Objets') {
+    // Afficher la liste des objets spécifiques
+    champObjetSpecifique.style.display = 'block';
+    prixUnitaire.style.display = 'block';
+    
+    // Remplir la liste des objets (prédéfinis + produits dynamiques)
+    objetsPredefinis.forEach(obj => {
+      const option = document.createElement('option');
+      option.value = obj.nom;
+      option.textContent = `${obj.nom} (${formatEuro(obj.prix)})`;
+      objetSpecifique.appendChild(option);
+    });
+    
+    // Ajouter les produits dynamiques à la liste des objets
+    const produitsDynamiques = JSON.parse(localStorage.getItem('drProduitsDynamiquesV1')) || [];
+    produitsDynamiques.forEach(prod => {
+      const option = document.createElement('option');
+      option.value = prod.nom;
+      option.textContent = `${prod.nom} (${formatEuro(prod.prix)})`;
+      objetSpecifique.appendChild(option);
+    });
+  } else if (['Feuille', 'Brique', 'Drogue', 'Arme', 'Autres'].includes(objet)) {
+    // Pour les autres objets, afficher le champ de prix unitaire
+    prixUnitaire.style.display = 'block';
+  }
+}
+
+function ajouterProduit() {
+  if (!isAdmin()) return;
+  const nom = document.getElementById('nomProduit').value.trim();
+  const prix = parseFloat(document.getElementById('prixProduit').value);
+  
+  if (!nom || isNaN(prix) || prix <= 0) {
+    alert("Nom et prix obligatoires + prix positif !");
+    return;
+  }
+  
+  // Vérifier si le produit existe déjà dans les prédéfinis
+  const existe = produitsPredefinis.some(p => p.nom.toLowerCase() === nom.toLowerCase());
+  if (existe) {
+    alert("Ce produit existe déjà dans la liste prédéfinie !");
+    return;
+  }
+  
+  // Vérifier si le produit existe déjà dans les dynamiques
+  const produitsDynamiques = JSON.parse(localStorage.getItem('drProduitsDynamiquesV1')) || [];
+  const existeDynamique = produitsDynamiques.some(p => p.nom.toLowerCase() === nom.toLowerCase());
+  if (existeDynamique) {
+    alert("Ce produit existe déjà dans la liste des produits ajoutés !");
+    return;
+  }
+  
+  // Ajouter le produit
+  produitsDynamiques.push({ nom, prix });
+  localStorage.setItem('drProduitsDynamiquesV1', JSON.stringify(produitsDynamiques));
+  
+  // Mettre à jour l'affichage
+  afficherProduits();
+  document.getElementById('nomProduit').value = '';
+  document.getElementById('prixProduit').value = '';
+  alert("Produit ajouté !");
+}
+
+function supprimerProduit(nom) {
+  if (!isAdmin() || !confirm("Supprimer ce produit de la liste prédéfinie ?")) return;
+  // Pour les produits prédéfinis, on ne peut pas les supprimer
+  alert("Les produits prédéfinis ne peuvent pas être supprimés.");
+}
+
+function supprimerProduitDynamique(nom) {
+  if (!isAdmin() || !confirm("Supprimer ce produit ajouté ?")) return;
+  let produitsDynamiques = JSON.parse(localStorage.getItem('drProduitsDynamiquesV1')) || [];
+  produitsDynamiques = produitsDynamiques.filter(p => p.nom.toLowerCase() !== nom.toLowerCase());
+  localStorage.setItem('drProduitsDynamiquesV1', JSON.stringify(produitsDynamiques));
+  afficherProduits();
+  alert("Produit supprimé !");
+}
+
+function supprimerCommande(id) {
+  if (!isAdmin() || !confirm("Supprimer cette commande ?")) return;
+  commandes = commandes.filter(c => c.id !== id);
+  saveAll();
+  afficherCommandes();
+}
+
+// ────────────────────────────────────────────── VÉHICULES
+function ajouterVehicule() {
+  if (!isAdmin()) return;
+  const immat = document.getElementById('immatriculationVehicule').value.trim();
+  const marque = document.getElementById('marqueVehicule').value.trim();
+  const modele = document.getElementById('modeleVehicule').value.trim();
+  const couleur = document.getElementById('couleurVehicule').value.trim();
+  const dispo = document.getElementById('dispoVehicule').value;
+  
+  if (!immat || !marque || !modele || !couleur) {
+    alert("Tous les champs obligatoires doivent être remplis !");
+    return;
+  }
+  
+  // Vérifier si l'immatriculation existe déjà
+  const vehicules = JSON.parse(localStorage.getItem('drVehiculesV1')) || [];
+  const existe = vehicules.some(v => v.immatriculation.toLowerCase() === immat.toLowerCase());
+  if (existe) {
+    alert("Cette immatriculation existe déjà !");
+    return;
+  }
+  
+  // Ajouter le véhicule
+  vehicules.push({
+    id: Date.now(),
+    immatriculation: immat,
+    marque,
+    modele,
+    couleur,
+    disponibilite: dispo
+  });
+  
+  localStorage.setItem('drVehiculesV1', JSON.stringify(vehicules));
+  
+  // Mettre à jour l'affichage
+  afficherVehicules();
+  document.querySelectorAll('#vehicules input, #vehicules select').forEach(el => el.value = '');
+  alert("Véhicule ajouté !");
+}
+
+function afficherVehicules() {
+  const tbody = document.getElementById('listeVehicules');
+  tbody.innerHTML = '';
+  
+  const vehicules = JSON.parse(localStorage.getItem('drVehiculesV1')) || [];
+  vehicules.sort((a,b) => b.id - a.id).forEach(v => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${v.immatriculation}</td>
+      <td>${v.marque}</td>
+      <td>${v.modele}</td>
+      <td>${v.couleur}</td>
+      <td class="${v.disponibilite === 'disponible' ? 'positive' : v.disponibilite === 'indisponible' ? 'negative' : 'paiement-attente'}">${v.disponibilite.toUpperCase()}</td>
+      <td class="delete" onclick="${isAdmin() ? `supprimerVehicule(${v.id})` : ''}">×</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function supprimerVehicule(id) {
+  if (!isAdmin() || !confirm("Supprimer ce véhicule ?")) return;
+  let vehicules = JSON.parse(localStorage.getItem('drVehiculesV1')) || [];
+  vehicules = vehicules.filter(v => v.id !== id);
+  localStorage.setItem('drVehiculesV1', JSON.stringify(vehicules));
+  afficherVehicules();
+  alert("Véhicule supprimé !");
+}
+</script>
+</body>
+</html>
